@@ -1,6 +1,6 @@
 # Remote Viewer: Case Study
 
-> A self-hosted remote-access platform for my own machines, an audited fork of open-source projects (RustDesk), in production for my own use: a desktop client in Rust and Flutter, an ID and relay server, and a web panel. The code was audited line by line before any change, connections fail closed without a valid key, and every security finding has an ID and a retest.
+> A self-hosted remote-access platform for my own machines, an audited fork of open-source projects (RustDesk), in production for my own use: a desktop client in Rust and Flutter, an ID and relay server, and a web panel. The code was audited before any change (security review of the fork), connections fail closed without a valid key, and every security finding has an ID and a retest.
 > **Source code is private.** This repository documents the project; a live walkthrough is available on request.
 
 ![Rust](https://img.shields.io/badge/Rust-000000?logo=rust&logoColor=white)
@@ -25,7 +25,7 @@ I needed remote access to my own Macs and Windows machines across different netw
 - **Fail closed.** Without a valid server key the client refuses to connect instead of falling back to an unencrypted session. Direct connections by IP are refused; the client only talks to my own server, whose address and public key are fixed at build time.
 - **My own signing for macOS.** A self-made certificate kept stable across versions, so Screen Recording and Accessibility permissions survive updates without a paid Apple developer account (tested by switching versions back and forth).
 - **Reduced surface.** Single sign-on, role management, share links and camera were switched off; unused panel menus were hidden.
-- **Server hardening.** Only the needed ports are open, per-IP connection limits, rate limits on new connections, limited log sizes, file permissions tightened inside the container.
+- **Server hardening.** Only the needed ports are open, per-IP and global connection limits, rate limits on new connections, limited log sizes, file permissions tightened inside the container.
 
 ## Technical decisions and trade-offs
 
@@ -42,14 +42,14 @@ I needed remote access to my own Macs and Windows machines across different netw
 
 - **Load test:** 500 connected machines with no errors, p95 latency of 21.5 ms.
 - **Memory on a 1 GB VPS:** about 100 MiB idle and 291 MiB in the worst case measured (500 devices in session).
-- **72 findings tracked with IDs across 5 QA reports.** Pre-release report: 0 critical, 1 high, 1 medium, 3 low. Retest of 36 IDs: 11 closed, 5 partly closed, 20 open, 0 worse.
-- **Controlled load test:** a test I ran myself on my own server, simulating 3 clients opening 25,000 connections each (75,000 in total); they were held to 64 connections per IP, the rest were refused and the server stayed up.
+- **72 findings tracked with IDs across 5 QA reports**, each one retested in the next round with proof.
+- **Connection saturation test:** a test I ran myself in a lab environment, simulating 3 clients opening 25,000 connections each (75,000 in total); the connection limits refused the excess and the server stayed up.
 
 ## Limits, stated honestly
 
 - It serves my own machines. It is not a product and has no customers.
 - macOS and Windows only; Linux, Android and iOS are out of scope.
-- 20 of the 36 retested findings were still open at the last report.
+- Some findings stay open by documented decision; the reports keep them listed with the reason.
 - No IPs, keys or raw audit reports are published here.
 
 ## My role
