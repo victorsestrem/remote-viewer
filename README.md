@@ -1,7 +1,7 @@
 # Remote Viewer: Case Study
 
 > A self-hosted remote-access platform for my own machines, an audited fork of open-source projects (RustDesk), in production for my own use: a desktop client in Rust and Flutter, an ID and relay server, and a web panel. The code was audited before any change (security review of the fork), connections fail closed without a valid key, and every security finding has an ID and a retest.
-> **Source code is private.** This repository documents the project; a live walkthrough is available on request.
+> **Source code is private.** This repository documents the project; a walkthrough with sanitized demo data is available on request.
 
 ![Rust](https://img.shields.io/badge/Rust-000000?logo=rust&logoColor=white)
 ![Flutter](https://img.shields.io/badge/Flutter-02569B?logo=flutter&logoColor=white)
@@ -30,7 +30,7 @@ I needed remote access to my own Macs and Windows machines across different netw
 ## Technical decisions and trade-offs
 
 **Fork instead of writing from scratch.** Remote desktop with NAT traversal is years of work; the fork gets there in weeks.
-*Trade-off:* I own the security of code I did not write, which is why the audit came first and why upstream updates need review before merging.
+*Trade-off:* I own the security of code written upstream by others, which is why the audit came first and why upstream updates need review before merging.
 
 **A small VPS as the meeting point.** Machines on different networks need a server to find each other. A temporary mesh VPN worked as a bridge at first and was retired once the client refused anything but my own server.
 *Trade-off:* a public server is an attack surface, so it went through the same QA and retest process as any client system.
@@ -40,7 +40,7 @@ I needed remote access to my own Macs and Windows machines across different netw
 
 ## Results
 
-- **Load test:** 500 connected machines with no errors, p95 latency of 21.5 ms.
+- **Panel load test (k6):** 500 simulated devices in session with no errors, p95 latency of 21.5 ms (MySQL, 2 CPU cores).
 - **Memory on a 1 GB VPS:** about 100 MiB idle and 291 MiB in the worst case measured (500 devices in session).
 - **72 findings tracked with IDs across 5 QA reports**, each one retested in the next round with proof.
 - **Connection saturation test:** a test I ran myself in a lab environment, simulating 3 clients opening 25,000 connections each (75,000 in total); the connection limits refused the excess and the server stayed up.
